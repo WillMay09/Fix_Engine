@@ -14,7 +14,6 @@ class MSG_TYPE:
     SEQUENCE_RESET = "4"
     LOGOUT = "5"
     LOGON = "A"
-
     NEW_ORDER_SINGLE = "D"
     EXECUTION_REPORT = "8"
     ORDER_CANCEL_REQUEST = "F"
@@ -69,7 +68,6 @@ RESET_SEQ_NUM_FLAG = 141
 REF_TAG_ID = 371
 REF_MSG_TYPE = 372
 SESSION_REJECT_REASON = 373
-
 
 # ── Builders ───────────────────────────────────────────────────────────
 # ALL AT MODULE LEVEL, zero indentation. Indented under the class they
@@ -155,10 +153,8 @@ def reject(ref_seq_num: int,
         fields[58] = str(text)
     return fields
 
-
 def sequence_reset(new_seq_no: int, gap_fill: bool = True) -> dict[int, str]:
     """One MsgType, two different messages, split by tag 123.
-
     """
     if new_seq_no < 1:
         raise ValueError(f"new_seq_no must be >= 1, got {new_seq_no}")
@@ -179,6 +175,13 @@ def logout(text: str | None = None) -> dict[int, str]:
 
 # Module level, so it actually runs under `python fix_messages.py`.
 if __name__ == "__main__":
-    import doctest
+  import doctest
 
-    doctest.testmod(verbose=True)
+  doctest.testmod(verbose=True)
+
+  class fileReader:
+
+
+
+
+
