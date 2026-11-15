@@ -63,8 +63,7 @@ def wire(b: bytes) -> str:
     return b.replace(SOH, b"|").decode()
 
 # ─────────────────────────────────────────────────────────────────────────
-# STORE STATES — each returns a FRESH instance. Never share a store
-# between tests; they are mutable and a leak is invisible.
+# STORE STATES — each returns a FRESH instance.
 # ─────────────────────────────────────────────────────────────────────────
 
 def fresh() -> InMemoryStore:
@@ -88,8 +87,6 @@ def mixed_admin_and_app()-> InMemoryStore:
 
         A ResendRequest for 1-7 must produce:
             1, 2, GapFill(34=3, 36=4), 4, GapFill(34=5, 36=6), 6, 7
-
-        Always `realistic` — the session must parse tag 35 to classify each one.
         """
     s = InMemoryStore()
     admin = {3,5}
@@ -97,10 +94,21 @@ def mixed_admin_and_app()-> InMemoryStore:
         s.save(s.next_send_seq(), hb(i) if i in admin else order(i))
     return s
 
+def with_gaps()-> InMemoryStore:
+    s = InMemoryStore()
+    for i in range(1,7):
+        seq = s.next_sender_seq()
+        if seq in (1,3,6):
+            s.save(seq, order(seq))
+    return s
 
-
-
-
+def after_reset() -> InMemoryStore:
+    s = InMemoryStore()
+    for i in range(1,5):
+        seq = s.next_send_seq()
+        s.save(seq, order(seq))
+    s.reset()
+    return s
 
 
 
@@ -108,8 +116,7 @@ def mixed_admin_and_app()-> InMemoryStore:
 # INBOUND SEQUENCE STREAMS
 #
 # Each is a list of parsed field dicts, as they would arrive AFTER the
-# framer and parser — which is exactly what Session.on_message takes.
-# Feed them in order. The comment on each says which branch it exercises.
+# framer and parser
 # ─────────────────────────────────────────────────────────────────────────
 
 

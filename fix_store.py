@@ -69,6 +69,15 @@ class InMemoryStore(MessageStore):
                  continue
              section.append((seq_num, self.messages[seq_num]))
 
+
+
+
+     def get_message(self, seq_num: int) -> bytes:
+
+         if seq_num not in self.messages:
+             return None
+         return self.messages[seq_num]
+
      def next_send_seq(self) -> int:
          """Read-then-increment. The order matters: return the CURRENT value,
                  then advance. Returning self._sender_seq after incrementing would
