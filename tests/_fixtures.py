@@ -91,7 +91,7 @@ def mixed_admin_and_app()-> InMemoryStore:
     s = InMemoryStore()
     admin = {3,5}
     for i in range(1,8):
-        s.save(s.next_send_seq(), hb(i) if i in admin else order(i))
+        s.save(s.next_sender_seq(), hb(i) if i in admin else order(i))
     return s
 
 def with_gaps()-> InMemoryStore:
@@ -105,10 +105,22 @@ def with_gaps()-> InMemoryStore:
 def after_reset() -> InMemoryStore:
     s = InMemoryStore()
     for i in range(1,5):
-        seq = s.next_send_seq()
+        seq = s.next_sender_seq()
         s.save(seq, order(seq))
     s.reset()
     return s
+
+
+#mid day restart
+def resumed(sender: int=47, target: int=31) -> InMemoryStore:
+    s = InMemoryStore()
+    s.set_sender_seq(sender)
+    s.set_expected_target_seq(target)
+    for i in range(sender-5,sender):
+        s.save(i, order(i))
+
+    return s
+
 
 
 

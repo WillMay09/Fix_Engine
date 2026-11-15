@@ -6,7 +6,7 @@ from tests import _fixtures as fx
 from fix_store import InMemoryStore
 from fix_codec import FixParser
 
-fix_store = InMemoryStore()
+##fix_store = InMemoryStore()
 
 parser = FixParser()
 
@@ -16,7 +16,7 @@ class TestMemoryStore:
         store =fx.fresh()
         assert store.peek_sender_seq() ==1
         assert store.expected_target_seq() == 1
-        assert store.messages == {}
+        assert store._messages == {}
     def test_mid_session_counters(self):
         store = fx.mid_session(5)
         assert store.peek_sender_seq() ==6
@@ -45,7 +45,7 @@ class TestMemoryStore:
     def test_consuming_sender_does_not_touch_target(self):
         store = fx.fresh()
         for _ in range(5):
-            store.next_send_seq()
+            store.next_sender_seq()
         assert store.expected_target_seq() == 1
 
 
@@ -101,7 +101,7 @@ class TestGetRange:
     def test_empty_store_returns_empty_list(self):
         store = fx.fresh()
         messages =store.get_range(1,6)
-        assert messages is None
+        assert messages == []
 
     def test_range_outside_messages_length(self):
         store = fx.mid_session(4)
@@ -122,17 +122,17 @@ class TestGapMessages:
 
    def test_holes_return_none(self):
         store = fx.with_gaps()
-        assert store.get(1) is not None
-        assert store.get(2) is None
-        assert store.get(3) is not None
-        assert store.get(4) is None
-        assert store.get(5) is None
-        assert store.get(6) is not None
+        assert store.get_message(1) is not None
+        assert store.get_message(2) is None
+        assert store.get_message(3) is not None
+        assert store.get_message(4) is None
+        assert store.get_message(5) is None
+        assert store.get_message(6) is not None
 
    def test_counter_advanced_past_the_holes(self):
        store = fx.with_gaps()
        assert store.peek_sender_seq() == 7
-       assert sorted(store.messages) == [1,3,6]
+       assert sorted(store._messages) == [1,3,6]
 
    def test_range_omits_holes(self):
        store = fx.with_gaps()
@@ -154,13 +154,13 @@ class testReset:
         store.reset()
         assert store.peek_sender_seq() == 1
         assert store.expected_target_seq() == 1
-        assert store.messages == {}
+        assert store._messages == {}
 
     def test_after_reset_matches_fresh(self):
         store, clean = fx.after_reset(), fx.fresh()
         assert store.peek_sender_seq() == clean.peek_sender_seq()
         assert store.expected_target_seq() == clean.expected_target_seq()
-        assert store.messages == clean.messages
+        assert store._messages == clean._messages
 
     def test_reset_from_a_resumed_session(self):
         """Logon 141=Y on a session that was mid-day. High counters must go
@@ -173,11 +173,11 @@ class testReset:
 
 class TestEdgeCases:
 
-    @pytest.mark.parametrize("begin", [0,1,-99], ids=["zero", "negative", "very_positive"])
+    @pytest.mark.parametrize("begin", [0,-1,-99], ids=["zero", "negative", "very_negative"])
     def test_begin_below_one_is_not_valid_reqest(self, begin):
         store = fx.mid_session(5)
-        result = store.get_range(begin, 3)
-        assert [seq for seq, _ in result] == [1,2,3]
+        with pytest.raises(ValueError, match="egin"):
+            store.get_range(begin, 4)
 
     def test_inverted_range_returns_empty(self):
         store = fx.mid_session(5)
@@ -185,9 +185,9 @@ class TestEdgeCases:
 
     def test_very_large_message(self):
         store = fx.fresh()
-        big = fx.raw(MSG_TYPE.NEW_ORDER_SINGLE, 1, {50: "x" * 50_000})
+        big = fx.raw(MSG_TYPE.NEW_ORDER_SINGLE, 1, {58: "x" * 50_000})
         store.save(1, big)
-        assert len(store.get_messages(1)) > 50_000
+        assert len(store.get_message(1)) > 50_000
         assert parser.parse(store.get_message(1))[58] == "x" * 50_000
 
 
@@ -199,7 +199,8 @@ class TestEdgeCases:
     def test_messages_dict_is_not_shared_between_instances(self):
         a, b = fx.fresh(), fx.fresh()
         a.save(1, b"only-a")
-        assert b.messages is None
+        assert a.get_message(1) == b"only-a"
+        assert b._messages =={}
 
 
 

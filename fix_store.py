@@ -10,9 +10,6 @@ from pathlib import Path
 class MessageStore(ABC):
 
    @abstractmethod
-   def get(self, start_seq, end_seq, messages):
-      pass
-   @abstractmethod
    def save(self, seq_num: int, raw: bytes) -> None:
        """Persist an outbound message by its MsgSeqNum."""
 
@@ -24,7 +21,7 @@ class MessageStore(ABC):
                Gaps are possible — return what exists, let the caller gap-fill.
                """
    @abstractmethod
-   def next_send_seq(self) -> int:
+   def next_sender_seq(self) -> int:
     """Return the next outbound MsgSeqNum and increment. Starts at 1."""
 
    @abstractmethod
@@ -52,33 +49,34 @@ class MessageStore(ABC):
 class InMemoryStore(MessageStore):
 
      def __init__(self):
-         self.messages = dict[int, bytes] = {}
+         self._messages:dict[int, bytes] = {}
          self._sender_seq = 1
          self._target_seq = 1
 
      def save(self, seq_num: int, raw: bytes) -> None:
-         self.messages[seq_num] = raw
+         self._messages[seq_num] = raw
 
      def get_range(self, begin: int, end: int) -> list[tuple[int, bytes]]:
+         if begin < 1:
+             raise ValueError(f"Begin must be >=1, got {begin}")
+         # FIX infinity is 0
          if end == 0:
-             end = max(self.messages,default=begin)
-
-         section : list[tuple[int, bytes]] = []
+             end = max(self._messages, default=begin)
+         section: list[tuple[int, bytes]] = []
          for seq_num in range(begin, end+1):
-             if seq_num not in self.messages:
+             if seq_num not in self._messages:
                  continue
-             section.append((seq_num, self.messages[seq_num]))
-
-
+             section.append((seq_num, self._messages[seq_num]))
+         return section
 
 
      def get_message(self, seq_num: int) -> bytes:
 
-         if seq_num not in self.messages:
+         if seq_num not in self._messages:
              return None
-         return self.messages[seq_num]
+         return self._messages[seq_num]
 
-     def next_send_seq(self) -> int:
+     def next_sender_seq(self) -> int:
          """Read-then-increment. The order matters: return the CURRENT value,
                  then advance. Returning self._sender_seq after incrementing would
                  skip 1 and every message would be off by one."""
@@ -108,7 +106,7 @@ class InMemoryStore(MessageStore):
      def reset(self)->None:
          self._sender_seq = 1
          self._target_seq = 1
-         self.messages.clear()
+         self._messages.clear()
 
 
 

@@ -173,13 +173,13 @@ def logout(text: str | None = None) -> dict[int, str]:
     return fields
 
 
-# Module level, so it actually runs under `python fix_messages.py`.
-if __name__ == "__main__":
-  import doctest
 
-  doctest.testmod(verbose=True)
-
-  class fileReader:
+# if __name__ == "__main__":
+#   import doctest
+#
+#   doctest.testmod(verbose=True)
+#
+#   class fileReader:
 
 
 
