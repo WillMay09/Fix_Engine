@@ -43,7 +43,6 @@ def raw(msg_type: str, seq: int, extra: dict[int,object] | None = None, sender: 
 
     return _parser.serialize(fields)
 
-
 def opaque(seq: int) -> bytes:
 
     return f"msg{seq}".encode()
@@ -120,8 +119,6 @@ def resumed(sender: int=47, target: int=31) -> InMemoryStore:
         s.save(i, order(i))
 
     return s
-
-
 
 
 # ─────────────────────────────────────────────────────────────────────────

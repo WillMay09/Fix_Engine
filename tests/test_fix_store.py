@@ -132,7 +132,7 @@ class TestGapMessages:
    def test_counter_advanced_past_the_holes(self):
        store = fx.with_gaps()
        assert store.peek_sender_seq() == 7
-       assert sorted(store._messages) == [1,3,6]
+       assert store.stored_sequences == [1,3,6]
 
    def test_range_omits_holes(self):
        store = fx.with_gaps()
