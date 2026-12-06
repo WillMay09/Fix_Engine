@@ -36,3 +36,36 @@ class FixInitiator:
             self._task = None
         await self.transport.close()
 
+    async def _connection_loop(self) -> None:
+        backoff = self.config.reconnect_interval
+        while self._running:
+            try:
+                self.connect_attempts += 1
+                await self.transport.connect(host=self.config.host, port=self.config.port, timeout=self.config.connect_timeout)
+                self.successful_connects += 1
+                backoff = self.config.reconnect_interval
+                await self._read_loop()
+            except asyncio.CancelledError:
+                raise
+            except OSError as exc:
+                log.warning("Connection failed, retrying in %d seconds...", exc)
+            finally:
+                await self.transport.close()
+            if not self._running:
+                break
+            await asyncio.sleep(backoff)
+            ##need a max reconnect interval
+            backoff = min(backoff*2, self.config.reconnect_interval )
+
+
+    async def _read_loop(self)->None:
+        while True:
+            chunk = await self.transport.recieve()
+            if not chunk:
+                raise ConnectionResetError("peer closed the connection")
+            await self.on_bytes(chunk)
+
+    async def on_bytes(self, chunk: bytes) -> None:
+        log.debug("Received %d bytes chunk", len(chunk))
+
+

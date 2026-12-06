@@ -1,8 +1,5 @@
 import asyncio
 
-
-
-
 class TransportClosed(Exception):
     "peer closed connection"
 
@@ -41,3 +38,4 @@ class TcpTransport:
             await writer.wait_closed()
         except (OSError, asyncio.CancelledError):
             pass
+
