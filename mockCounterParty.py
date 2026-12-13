@@ -10,7 +10,9 @@ class mockCounterParty:
         self._server:asyncio.Server | None = None
 
     async def __aenter__(self)->"MockCounterParty":
+        print("[CONTEXT] Entering")
         await self.start()
+        print("[CONTEXT] Returning self")
         return self
 
     async def __aexit__(self,exc_type,exc_val, exc_tb)->None:
@@ -24,14 +26,20 @@ class mockCounterParty:
         return self._server.sockets[0].getsockname()[1]
 
     async def start(self)-> None:
+        print("[SERVER] Starting")
         self._server = await asyncio.start_server(self._handle, "127.0.0.1", 0)
+        print("[SERVER] Listening")
 
-    async def _handle(self, reader: asyncio.StreamWriter,writer: asyncio.StreamReader)-> None:
+    #private method
+    async def _handle(self, reader: asyncio.StreamReader,writer: asyncio.StreamWriter)-> None:
+        print("[HANDLER] Task started")
         self.connection_count += 1
         sent = 0
         try:
             while True:
+                print("[HANDLER] Waiting for bytes")
                 chunk = await reader.read(4096)
+                print(f"[HANDLER] Received: {chunk}")
                 if not chunk:
                     return
                 self.recieved+= chunk
@@ -43,11 +51,16 @@ class mockCounterParty:
 
         except asyncio.CancelledError:
             raise
-        except (OSError, asyncio.CancelledError):
+        except OSError:
             pass
         finally:
+
             writer.close()
-            await writer.wait_closed()
+            try:
+                await writer.wait_closed()
+                print("[HANDLER] Task finished")
+            except OSError:
+                pass
 
     async def stop(self) -> None:
         if self._server is not None:

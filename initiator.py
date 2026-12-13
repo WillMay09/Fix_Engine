@@ -10,9 +10,10 @@ log = logging.getLogger(__name__)
 
 class FixInitiator:
     """Coordinator of the connection, Owns the connection lifecycle"""
-    def __init__(self, config: FixConfig):
+    def __init__(self, config: FixConfig, sleep=asyncio.sleep):
         self.config = config
         self.transport = TcpTransport(chunk_size=config.read_chunk_size)
+        self._sleep = sleep
         self._running = False
         self._task: asyncio.Task | None = None
         self.connect_attempts = 0
@@ -41,6 +42,7 @@ class FixInitiator:
         while self._running:
             try:
                 self.connect_attempts += 1
+
                 await self.transport.connect(host=self.config.host, port=self.config.port, timeout=self.config.connect_timeout)
                 self.successful_connects += 1
                 backoff = self.config.reconnect_interval
@@ -48,14 +50,14 @@ class FixInitiator:
             except asyncio.CancelledError:
                 raise
             except OSError as exc:
-                log.warning("Connection failed, retrying in %d seconds...", exc)
+                log.warning("Connection failed %s, retrying in %s seconds...", exc, backoff)
             finally:
                 await self.transport.close()
             if not self._running:
                 break
-            await asyncio.sleep(backoff)
-            ##need a max reconnect interval
-            backoff = min(backoff*2, self.config.reconnect_interval )
+            #used for a custom coroutine
+            await self._sleep(backoff)
+            backoff = min(backoff*2, self.config.max_reconnect_interval )
 
 
     async def _read_loop(self)->None:
