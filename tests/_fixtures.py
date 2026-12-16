@@ -13,9 +13,9 @@
 
 from __future__ import annotations
 
-from fix_codec import FixParser
+from codec.fix_codec import FixParser
 from fix_messages import MSG_TYPE
-from fix_store import InMemoryStore
+from store.fix_store import InMemoryStore
 
 _parser = FixParser()
 

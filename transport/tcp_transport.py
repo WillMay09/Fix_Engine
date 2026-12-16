@@ -24,7 +24,7 @@ class TcpTransport:
         self._writer.write(data)
         await self._writer.drain()
 
-    async def recieve(self) -> bytes:
+    async def receive(self) -> bytes:
         if self._reader is None:
             raise TransportClosed("recieve a closed transport")
         return await self._reader.read(self._chunk_size)

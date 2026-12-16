@@ -3,8 +3,7 @@ import pytest
 from fix_messages import MSG_TYPE
 from tests import _fixtures as fx
 
-from fix_store import InMemoryStore
-from fix_codec import FixParser
+from codec.fix_codec import FixParser
 
 ##fix_store = InMemoryStore()
 

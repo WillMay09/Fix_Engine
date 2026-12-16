@@ -2,7 +2,7 @@
 import asyncio
 import logging
 
-from tcp_transport import TcpTransport
+from transport.tcp_transport import TcpTransport
 from config import FixConfig
 
 log = logging.getLogger(__name__)

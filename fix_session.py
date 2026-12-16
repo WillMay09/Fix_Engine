@@ -1,6 +1,8 @@
-class FixSession:
 
-    def __init__(self, store, transport, application):
-        self.store = store
-        self.transport = transport
-        self.application = application
+
+import asyncio
+
+
+class FixSession:
+    def __init__(self, session):
+        self._session = session

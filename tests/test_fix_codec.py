@@ -1,7 +1,4 @@
-
-import pytest
-
-from fix_codec import (
+from codec.fix_codec import (
 SOH,
 FixFramer,
 FixParser,

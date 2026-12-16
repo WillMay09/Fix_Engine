@@ -246,7 +246,7 @@ class TestCodecIntegration:
 
     @pytest.mark.parametrize("fn,args", ALL_BUILDERS)
     def test_output_survives_stamp_and_serialize(self, fn, args):
-        from fix_codec import FixParser
+        from codec.fix_codec import FixParser
         parser = FixParser()
 
         body = fn(*args)
